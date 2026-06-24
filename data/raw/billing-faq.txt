@@ -1,0 +1,25 @@
+Billing FAQ - Acme SaaS Platform
+
+Q: How does billing work?
+A: We bill monthly on the anniversary of your signup date. All charges are per-user, per-month. You only pay for active users — deactivated users are not billed.
+
+Q: Can I switch plans mid-cycle?
+A: Yes! Upgrades take effect immediately and you'll be prorated for the remainder of the billing cycle. Downgrades take effect at the start of your next billing cycle.
+
+Q: What payment methods do you accept?
+A: We accept all major credit cards (Visa, Mastercard, Amex) and ACH bank transfers for annual plans. Enterprise customers can pay via invoice with NET-30 terms.
+
+Q: Is there a free trial for paid plans?
+A: Yes, we offer a 14-day free trial of the Pro plan. No credit card required. At the end of the trial, you'll be moved back to Free unless you add payment information.
+
+Q: How do I cancel my subscription?
+A: Go to Settings > Billing > Cancel Subscription. Your access continues until the end of the current billing period. We don't offer partial refunds for unused time.
+
+Q: What happens to my data if I cancel?
+A: Your data is retained for 30 days after cancellation. During this period, you can reactivate your account and restore everything. After 30 days, data is permanently deleted.
+
+Q: Do you offer discounts for annual billing?
+A: Yes! Annual billing saves 20% compared to monthly. Pro annual: $278/year per user (vs $348 monthly). Enterprise annual: $950/year per user (vs $1,188 monthly).
+
+Q: Can I get a refund?
+A: We offer a full refund within the first 7 days of a new subscription. After that, we do not provide refunds but you can cancel to prevent future charges.
