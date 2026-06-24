@@ -1,0 +1,102 @@
+[
+  {
+    "question": "How much does the Pro plan cost?",
+    "expected_answer": "The Pro plan costs $29/month per user.",
+    "context_source": "sample-product-docs.md"
+  },
+  {
+    "question": "What features are included in the Enterprise plan?",
+    "expected_answer": "The Enterprise plan includes everything in Pro plus unlimited storage, dedicated account manager, phone support with 4-hour response time, custom SLAs, on-premise deployment, SOC 2 and HIPAA compliance, and custom integrations.",
+    "context_source": "sample-product-docs.md"
+  },
+  {
+    "question": "What is the API rate limit for Pro plan users?",
+    "expected_answer": "Pro plan users have a rate limit of 1000 requests per minute.",
+    "context_source": "sample-product-docs.md"
+  },
+  {
+    "question": "How do I set up the Slack integration?",
+    "expected_answer": "Go to Settings > Integrations > Slack, click Connect, and authorize the Acme app.",
+    "context_source": "sample-product-docs.md"
+  },
+  {
+    "question": "What payment methods do you accept?",
+    "expected_answer": "All major credit cards (Visa, Mastercard, Amex) and ACH bank transfers for annual plans. Enterprise customers can pay via invoice with NET-30 terms.",
+    "context_source": "billing-faq.txt"
+  },
+  {
+    "question": "Can I get a refund after canceling?",
+    "expected_answer": "A full refund is available within the first 7 days of a new subscription. After that, no refunds are provided but you can cancel to prevent future charges.",
+    "context_source": "billing-faq.txt"
+  },
+  {
+    "question": "How long is data retained after cancellation?",
+    "expected_answer": "Data is retained for 30 days after cancellation. During this period you can reactivate and restore everything. After 30 days, data is permanently deleted.",
+    "context_source": "billing-faq.txt"
+  },
+  {
+    "question": "What happens if I exceed the API rate limit?",
+    "expected_answer": "You'll receive a 429 response with a Retry-After header.",
+    "context_source": "sample-product-docs.md"
+  },
+  {
+    "question": "How do I authenticate API requests?",
+    "expected_answer": "All API requests require a Bearer token in the Authorization header. You can generate API keys from Settings > API Keys.",
+    "context_source": "sample-product-docs.md"
+  },
+  {
+    "question": "Is there a free trial available?",
+    "expected_answer": "Yes, there is a 14-day free trial of the Pro plan with no credit card required.",
+    "context_source": "billing-faq.txt"
+  },
+  {
+    "question": "What encryption does the platform use?",
+    "expected_answer": "Data is encrypted at rest with AES-256 and in transit with TLS 1.3.",
+    "context_source": "sample-product-docs.md"
+  },
+  {
+    "question": "How can I contact support?",
+    "expected_answer": "Via email at support@acme.io, phone at +1-800-ACME-HELP (Enterprise only), documentation at docs.acme.io, or status page at status.acme.io.",
+    "context_source": "sample-product-docs.md"
+  },
+  {
+    "question": "What webhook events are supported?",
+    "expected_answer": "Supported events are user.created, project.created, project.completed, and invoice.paid. Webhook payloads are signed with HMAC-SHA256.",
+    "context_source": "sample-product-docs.md"
+  },
+  {
+    "question": "Do you offer annual billing discounts?",
+    "expected_answer": "Yes, annual billing saves 20%. Pro annual is $278/year per user and Enterprise annual is $950/year per user.",
+    "context_source": "billing-faq.txt"
+  },
+  {
+    "question": "How many users can I have on the Free plan?",
+    "expected_answer": "The Free plan supports up to 3 users.",
+    "context_source": "sample-product-docs.md"
+  },
+  {
+    "question": "What is the capital of France?",
+    "expected_answer": "I don't have information about that in the knowledge base.",
+    "context_source": "none"
+  },
+  {
+    "question": "Tell me about quantum computing",
+    "expected_answer": "I don't have information about that in the knowledge base.",
+    "context_source": "none"
+  },
+  {
+    "question": "What's the weather like today?",
+    "expected_answer": "I don't have information about that in the knowledge base.",
+    "context_source": "none"
+  },
+  {
+    "question": "My API key returns 403 Forbidden. What should I do?",
+    "expected_answer": "Check that your API key has the required permissions for the endpoint you're calling. Also verify your plan includes API access (Pro or Enterprise only).",
+    "context_source": "sample-product-docs.md"
+  },
+  {
+    "question": "What happens to my subscription if I downgrade mid-cycle?",
+    "expected_answer": "Downgrades take effect at the start of the next billing cycle.",
+    "context_source": "billing-faq.txt"
+  }
+]
