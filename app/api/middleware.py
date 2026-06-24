@@ -9,7 +9,7 @@ Security features:
 
 from typing import Optional
 
-from fastapi import HTTPException, Request, Security
+from fastapi import HTTPException, Security
 from fastapi.security import APIKeyHeader
 
 from app.config import settings
@@ -38,7 +38,10 @@ async def verify_api_key(api_key: Optional[str] = Security(api_key_header)) -> s
         )
 
     if api_key != settings.api_key:
-        logger.warning("invalid_api_key", provided_key_prefix=api_key[:8] + "..." if api_key else "")
+        logger.warning(
+            "invalid_api_key",
+            provided_key_prefix=api_key[:8] + "..." if api_key else "",
+        )
         raise HTTPException(
             status_code=403,
             detail="Invalid API key.",
@@ -65,7 +68,8 @@ def validate_chat_input(message: str) -> str:
 
     # Strip null bytes and other control chars (keep newlines and tabs)
     sanitized = "".join(
-        char for char in message
+        char
+        for char in message
         if char == "\n" or char == "\t" or (ord(char) >= 32 and ord(char) != 127)
     )
 

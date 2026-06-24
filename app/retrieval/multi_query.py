@@ -20,8 +20,12 @@ def generate_query_variants(query: str, count: int = None) -> list[str]:
 
     try:
         from app.generation.llm_provider import get_llm_response  # lazy import
+
         messages = [
-            {"role": "user", "content": MULTI_QUERY_PROMPT.format(question=query, count=n)}
+            {
+                "role": "user",
+                "content": MULTI_QUERY_PROMPT.format(question=query, count=n),
+            }
         ]
         response = get_llm_response(messages, temperature=0.7, max_tokens=300)
         content = response.content.strip()
@@ -29,7 +33,9 @@ def generate_query_variants(query: str, count: int = None) -> list[str]:
         variants = [line.strip() for line in content.split("\n") if line.strip()]
         all_queries = [query] + variants[:n]
 
-        logger.info("multi_query_generated", original=query[:80], variant_count=len(all_queries))
+        logger.info(
+            "multi_query_generated", original=query[:80], variant_count=len(all_queries)
+        )
         return all_queries
 
     except Exception as e:

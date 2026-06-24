@@ -20,7 +20,9 @@ def get_api_headers() -> dict:
 
 def get_stats() -> dict:
     try:
-        resp = requests.get(f"{API_BASE_URL}/stats", headers=get_api_headers(), timeout=5)
+        resp = requests.get(
+            f"{API_BASE_URL}/stats", headers=get_api_headers(), timeout=5
+        )
         if resp.status_code == 200:
             return resp.json()
     except requests.RequestException:

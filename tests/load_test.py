@@ -12,9 +12,9 @@ Requires:
 """
 
 import asyncio
-import time
 import statistics
 import sys
+import time
 from pathlib import Path
 
 import httpx
@@ -59,7 +59,9 @@ async def simulate_user(user_id: int, results: list):
 
     async with httpx.AsyncClient(timeout=120) as client:
         for i in range(QUESTIONS_PER_USER):
-            question = SAMPLE_QUESTIONS[(user_id * QUESTIONS_PER_USER + i) % len(SAMPLE_QUESTIONS)]
+            question = SAMPLE_QUESTIONS[
+                (user_id * QUESTIONS_PER_USER + i) % len(SAMPLE_QUESTIONS)
+            ]
             start = time.time()
 
             try:
@@ -70,24 +72,28 @@ async def simulate_user(user_id: int, results: list):
                 )
                 latency = (time.time() - start) * 1000
 
-                results.append({
-                    "user_id": user_id,
-                    "question": question,
-                    "status_code": response.status_code,
-                    "latency_ms": latency,
-                    "success": response.status_code == 200,
-                })
+                results.append(
+                    {
+                        "user_id": user_id,
+                        "question": question,
+                        "status_code": response.status_code,
+                        "latency_ms": latency,
+                        "success": response.status_code == 200,
+                    }
+                )
 
             except Exception as e:
                 latency = (time.time() - start) * 1000
-                results.append({
-                    "user_id": user_id,
-                    "question": question,
-                    "status_code": 0,
-                    "latency_ms": latency,
-                    "success": False,
-                    "error": str(e),
-                })
+                results.append(
+                    {
+                        "user_id": user_id,
+                        "question": question,
+                        "status_code": 0,
+                        "latency_ms": latency,
+                        "success": False,
+                        "error": str(e),
+                    }
+                )
 
 
 async def run_load_test():
@@ -129,7 +135,7 @@ async def run_load_test():
     print(f"Throughput:      {total / total_time:.1f} req/s")
 
     if latencies:
-        print(f"\nLatency Distribution (successful requests):")
+        print("\nLatency Distribution (successful requests):")
         print(f"  Min:    {min(latencies):.0f}ms")
         print(f"  Mean:   {statistics.mean(latencies):.0f}ms")
         print(f"  Median: {statistics.median(latencies):.0f}ms")
@@ -137,10 +143,10 @@ async def run_load_test():
         print(f"  Max:    {max(latencies):.0f}ms")
 
     if failures > 0:
-        print(f"\nFailed requests:")
+        print("\nFailed requests:")
         for r in results:
             if not r["success"]:
-                error_msg = r.get('error', f"HTTP {r['status_code']}")
+                error_msg = r.get("error", f"HTTP {r['status_code']}")
                 print(f"  User {r['user_id']}: {error_msg} - {r['question'][:50]}")
 
     # Write results to file
@@ -148,12 +154,12 @@ async def run_load_test():
     with open(output_path, "w", encoding="utf-8") as f:
         f.write("# Load Test Results\n\n")
         f.write(f"**Date:** {time.strftime('%Y-%m-%d %H:%M')}\n\n")
-        f.write(f"## Configuration\n")
+        f.write("## Configuration\n")
         f.write(f"- Concurrent users: {CONCURRENT_USERS}\n")
         f.write(f"- Questions per user: {QUESTIONS_PER_USER}\n")
         f.write(f"- Total requests: {total}\n\n")
-        f.write(f"## Results\n\n")
-        f.write(f"| Metric | Value |\n|--------|-------|\n")
+        f.write("## Results\n\n")
+        f.write("| Metric | Value |\n|--------|-------|\n")
         f.write(f"| Total Requests | {total} |\n")
         f.write(f"| Successes | {successes} |\n")
         f.write(f"| Failures | {failures} |\n")
@@ -164,10 +170,12 @@ async def run_load_test():
             f.write(f"| Min Latency | {min(latencies):.0f}ms |\n")
             f.write(f"| Mean Latency | {statistics.mean(latencies):.0f}ms |\n")
             f.write(f"| Median Latency | {statistics.median(latencies):.0f}ms |\n")
-            f.write(f"| P95 Latency | {sorted(latencies)[int(len(latencies) * 0.95)]:.0f}ms |\n")
+            f.write(
+                f"| P95 Latency | {sorted(latencies)[int(len(latencies) * 0.95)]:.0f}ms |\n"
+            )
             f.write(f"| Max Latency | {max(latencies):.0f}ms |\n")
 
-    print(f"\n✅ Results written to eval/load_test_results.md")
+    print("\n✅ Results written to eval/load_test_results.md")
 
 
 if __name__ == "__main__":

@@ -73,10 +73,12 @@ def build_generation_messages(
         section = chunk.get("section_title", "")
         content = chunk.get("content", "")
         context_parts.append(
-            f"[Document {i+1}] Source: {source} | Section: {section}\n{content}"
+            f"[Document {i + 1}] Source: {source} | Section: {section}\n{content}"
         )
 
-    context_text = "\n\n".join(context_parts) if context_parts else "No relevant documents found."
+    context_text = (
+        "\n\n".join(context_parts) if context_parts else "No relevant documents found."
+    )
 
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT.format(context=context_text)},
@@ -92,7 +94,9 @@ def build_generation_messages(
     return messages
 
 
-def build_condensation_messages(query: str, chat_history: list[dict]) -> list[dict[str, str]]:
+def build_condensation_messages(
+    query: str, chat_history: list[dict]
+) -> list[dict[str, str]]:
     """Build messages for query condensation (rewriting follow-up questions).
 
     Args:

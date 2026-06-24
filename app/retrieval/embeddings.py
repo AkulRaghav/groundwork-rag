@@ -6,7 +6,6 @@ When LLM_PROVIDER=ollama, uses Ollama's /api/embeddings endpoint (completely fre
 
 import hashlib
 import time as _time
-from typing import Optional
 
 import requests
 
@@ -34,12 +33,13 @@ def _embed_via_ollama(texts: list[str]) -> list[list[float]]:
 def _embed_via_openai(texts: list[str]) -> list[list[float]]:
     """Generate embeddings using OpenAI API."""
     from openai import OpenAI
+
     client = OpenAI(api_key=settings.openai_api_key)
 
     all_embeddings = []
     batch_size = 2048
     for start in range(0, len(texts), batch_size):
-        batch = texts[start:start + batch_size]
+        batch = texts[start : start + batch_size]
         for attempt in range(5):
             try:
                 response = client.embeddings.create(
@@ -57,7 +57,7 @@ def _embed_via_openai(texts: list[str]) -> list[list[float]]:
                         "https://platform.openai.com/account/billing"
                     ) from e
                 if "429" in error_msg or "rate_limit" in error_msg:
-                    wait = 2 ** attempt
+                    wait = 2**attempt
                     logger.warning("rate_limited", attempt=attempt, wait_seconds=wait)
                     _time.sleep(wait)
                 else:
@@ -79,7 +79,12 @@ def embed_texts(texts: list[str]) -> list[list[float]]:
     else:
         embeddings = _embed_via_openai(texts)
 
-    logger.info("embeddings_generated", count=len(embeddings), model=settings.embedding_model, provider=provider)
+    logger.info(
+        "embeddings_generated",
+        count=len(embeddings),
+        model=settings.embedding_model,
+        provider=provider,
+    )
     return embeddings
 
 

@@ -1,6 +1,5 @@
 """Unit tests for retrieval ranking and hybrid search logic."""
 
-import pytest
 from langchain_core.documents import Document
 
 from app.retrieval.bm25_search import BM25Index
@@ -18,9 +17,17 @@ class TestBM25Index:
 
     def test_builds_index_and_searches(self):
         docs = [
-            Document(page_content="Python is a programming language", metadata={"source": "a"}),
-            Document(page_content="JavaScript runs in browsers", metadata={"source": "b"}),
-            Document(page_content="Python web frameworks include Django and Flask", metadata={"source": "c"}),
+            Document(
+                page_content="Python is a programming language",
+                metadata={"source": "a"},
+            ),
+            Document(
+                page_content="JavaScript runs in browsers", metadata={"source": "b"}
+            ),
+            Document(
+                page_content="Python web frameworks include Django and Flask",
+                metadata={"source": "c"},
+            ),
         ]
         index = BM25Index()
         index.build_index(docs)
@@ -34,14 +41,19 @@ class TestBM25Index:
 
     def test_no_results_for_unrelated_query(self):
         docs = [
-            Document(page_content="Only about cats and dogs", metadata={"source": "pets"}),
+            Document(
+                page_content="Only about cats and dogs", metadata={"source": "pets"}
+            ),
         ]
         index = BM25Index()
         index.build_index(docs)
 
         results = index.search("quantum physics equations", top_k=3)
         # BM25 should return empty or very low scores for completely unrelated terms
-        assert all(score == 0 or len(results) == 0 for _, score in results) or len(results) == 0
+        assert (
+            all(score == 0 or len(results) == 0 for _, score in results)
+            or len(results) == 0
+        )
 
 
 class TestReciprocalRankFusion:

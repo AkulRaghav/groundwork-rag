@@ -10,34 +10,34 @@ Endpoints:
 - GET  /sources     — List ingested documents
 """
 
-import json
 import asyncio
+import json
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 
-from app.api.middleware import verify_api_key, validate_chat_input
+from app.api.middleware import validate_chat_input, verify_api_key
 from app.api.models import (
     ChatRequest,
     ChatResponse,
-    SourceInfo,
+    FeedbackRequest,
+    HealthResponse,
     IngestRequest,
     IngestResponse,
-    HealthResponse,
-    FeedbackRequest,
+    SourceInfo,
     StatsResponse,
 )
 from app.api.stats import get_stats_tracker
 from app.config import settings
-from app.generation.rag_chain import answer_question, stream_answer
 from app.generation.prompts import NOT_FOUND_RESPONSE
+from app.generation.rag_chain import answer_question, stream_answer
 from app.ingestion.pipeline import run_ingestion_pipeline
+from app.logging_config import get_logger
 from app.memory.session_manager import get_session_manager
+from app.retrieval.bm25_search import get_bm25_index
 from app.retrieval.embeddings import embed_texts
 from app.retrieval.vector_store import get_vector_store
-from app.retrieval.bm25_search import get_bm25_index
-from app.logging_config import get_logger
 
 logger = get_logger(__name__)
 
@@ -81,7 +81,12 @@ async def chat(
     # Handle streaming response
     if request.stream:
         return StreamingResponse(
-            _stream_chat(message, session.session_id, session.chat_history, request.metadata_filter),
+            _stream_chat(
+                message,
+                session.session_id,
+                session.chat_history,
+                request.metadata_filter,
+            ),
             media_type="text/event-stream",
         )
 
@@ -107,7 +112,9 @@ async def chat(
             latency_ms=response.latency_ms,
             tokens_used=response.tokens_used,
             model_used=response.model_used,
-            was_not_found=(response.answer == NOT_FOUND_RESPONSE or response.out_of_scope),
+            was_not_found=(
+                response.answer == NOT_FOUND_RESPONSE or response.out_of_scope
+            ),
             session_id=session.session_id,
         )
 
@@ -224,7 +231,9 @@ async def submit_feedback(
 ):
     """Submit feedback (thumbs up/down) on a response."""
     if request.rating not in ("thumbs_up", "thumbs_down"):
-        raise HTTPException(status_code=400, detail="Rating must be 'thumbs_up' or 'thumbs_down'.")
+        raise HTTPException(
+            status_code=400, detail="Rating must be 'thumbs_up' or 'thumbs_down'."
+        )
 
     stats = get_stats_tracker()
     stats.record_feedback(

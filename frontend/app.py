@@ -9,7 +9,6 @@ Features:
 - Streaming response display
 """
 
-import json
 import requests
 import streamlit as st
 
@@ -29,7 +28,9 @@ def get_api_headers() -> dict:
 def check_health() -> dict:
     """Check API health status."""
     try:
-        resp = requests.get(f"{API_BASE_URL}/health", headers=get_api_headers(), timeout=5)
+        resp = requests.get(
+            f"{API_BASE_URL}/health", headers=get_api_headers(), timeout=5
+        )
         if resp.status_code == 200:
             return resp.json()
     except requests.RequestException:
@@ -40,7 +41,9 @@ def check_health() -> dict:
 def get_sources() -> list[str]:
     """Get list of documents in knowledge base."""
     try:
-        resp = requests.get(f"{API_BASE_URL}/sources", headers=get_api_headers(), timeout=5)
+        resp = requests.get(
+            f"{API_BASE_URL}/sources", headers=get_api_headers(), timeout=5
+        )
         if resp.status_code == 200:
             return resp.json().get("sources", [])
     except requests.RequestException:
@@ -61,7 +64,10 @@ def send_message(message: str, session_id: str = None) -> dict:
         if resp.status_code == 200:
             return resp.json()
         else:
-            return {"answer": f"Error: {resp.status_code} - {resp.json().get('detail', 'Unknown error')}", "sources": []}
+            return {
+                "answer": f"Error: {resp.status_code} - {resp.json().get('detail', 'Unknown error')}",
+                "sources": [],
+            }
     except requests.RequestException as e:
         return {"answer": f"Connection error: {str(e)}", "sources": []}
 
@@ -135,7 +141,7 @@ with st.sidebar:
     # Health status
     health = check_health()
     if health["status"] == "healthy":
-        st.success(f"✅ API Connected")
+        st.success("✅ API Connected")
         st.metric("Documents in KB", health.get("document_count", 0))
     else:
         st.error("❌ API Unreachable")
@@ -161,17 +167,25 @@ with st.sidebar:
             with st.spinner("Ingesting documents..."):
                 result = trigger_ingestion()
                 if result.get("status") == "success":
-                    st.success(f"✅ {result.get('chunks_processed', 0)} chunks ingested")
+                    st.success(
+                        f"✅ {result.get('chunks_processed', 0)} chunks ingested"
+                    )
                 else:
-                    st.error(f"❌ {result.get('detail', result.get('status', 'Error'))}")
+                    st.error(
+                        f"❌ {result.get('detail', result.get('status', 'Error'))}"
+                    )
     with col2:
         if st.button("🗑️ Clear & Ingest", use_container_width=True):
             with st.spinner("Clearing and re-ingesting..."):
                 result = trigger_ingestion(clear_existing=True)
                 if result.get("status") == "success":
-                    st.success(f"✅ {result.get('chunks_processed', 0)} chunks ingested")
+                    st.success(
+                        f"✅ {result.get('chunks_processed', 0)} chunks ingested"
+                    )
                 else:
-                    st.error(f"❌ {result.get('detail', result.get('status', 'Error'))}")
+                    st.error(
+                        f"❌ {result.get('detail', result.get('status', 'Error'))}"
+                    )
 
     # New conversation button
     st.divider()
@@ -248,14 +262,18 @@ if prompt := st.chat_input("Ask a question about the documentation..."):
                     )
 
         # Store message with sources for history display
-        st.session_state.messages.append({
-            "role": "assistant",
-            "content": answer,
-            "sources": sources,
-        })
+        st.session_state.messages.append(
+            {
+                "role": "assistant",
+                "content": answer,
+                "sources": sources,
+            }
+        )
 
         # Show metadata
         if response.get("query_rewritten"):
             st.caption(f"🔄 Query rewritten: {response['query_rewritten']}")
         if response.get("latency_ms"):
-            st.caption(f"⏱️ {response['latency_ms']:.0f}ms | 🎯 {response.get('model_used', '')}")
+            st.caption(
+                f"⏱️ {response['latency_ms']:.0f}ms | 🎯 {response.get('model_used', '')}"
+            )

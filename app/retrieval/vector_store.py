@@ -5,7 +5,6 @@ replace this single module while keeping the same interface.
 """
 
 import hashlib
-from functools import lru_cache
 from typing import Optional
 
 import chromadb
@@ -42,7 +41,9 @@ class VectorStore:
         """Current number of documents in the collection."""
         return self._collection.count()
 
-    def add_documents(self, chunks: list[Document], embeddings: list[list[float]]) -> int:
+    def add_documents(
+        self, chunks: list[Document], embeddings: list[list[float]]
+    ) -> int:
         """Add chunked documents with their embeddings to the vector store.
 
         Args:
@@ -62,11 +63,17 @@ class VectorStore:
         for i, chunk in enumerate(chunks):
             # Generate deterministic ID from content hash for deduplication
             content_hash = hashlib.md5(chunk.page_content.encode()).hexdigest()
-            doc_id = f"{chunk.metadata.get('source', 'unknown')}_{content_hash[:12]}_{i}"
+            doc_id = (
+                f"{chunk.metadata.get('source', 'unknown')}_{content_hash[:12]}_{i}"
+            )
             ids.append(doc_id)
             documents.append(chunk.page_content)
             # ChromaDB requires metadata values to be str, int, float, or bool
-            clean_meta = {k: v for k, v in chunk.metadata.items() if isinstance(v, (str, int, float, bool))}
+            clean_meta = {
+                k: v
+                for k, v in chunk.metadata.items()
+                if isinstance(v, (str, int, float, bool))
+            }
             metadatas.append(clean_meta)
 
         # Upsert in batches of 500 (ChromaDB batch limit)
@@ -82,7 +89,11 @@ class VectorStore:
             )
             added += len(ids[start:end])
 
-        logger.info("documents_added_to_vector_store", count=added, total=self._collection.count())
+        logger.info(
+            "documents_added_to_vector_store",
+            count=added,
+            total=self._collection.count(),
+        )
         return added
 
     def similarity_search(

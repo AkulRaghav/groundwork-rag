@@ -20,8 +20,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from app.config import settings
-from app.generation.rag_chain import answer_question
 from app.generation.prompts import NOT_FOUND_RESPONSE
+from app.generation.rag_chain import answer_question
 
 
 def run_evaluation():
@@ -44,7 +44,7 @@ def run_evaluation():
     for i, case in enumerate(test_cases):
         question = case["question"]
         expected = case["expected_answer"]
-        print(f"\n[{i+1}/{len(test_cases)}] {question[:70]}...")
+        print(f"\n[{i + 1}/{len(test_cases)}] {question[:70]}...")
 
         try:
             response = answer_question(
@@ -65,7 +65,9 @@ def run_evaluation():
 
             # Simple automated scoring
             is_not_found = NOT_FOUND_RESPONSE in response.answer
-            expected_not_found = NOT_FOUND_RESPONSE in expected or case["context_source"] == "none"
+            expected_not_found = (
+                NOT_FOUND_RESPONSE in expected or case["context_source"] == "none"
+            )
 
             if expected_not_found and is_not_found:
                 result["correct_behavior"] = True
@@ -83,15 +85,17 @@ def run_evaluation():
 
         except Exception as e:
             print(f"  ❌ ERROR: {str(e)}")
-            results.append({
-                "question": question,
-                "expected_answer": expected,
-                "actual_answer": f"ERROR: {str(e)}",
-                "correct_behavior": False,
-                "score_type": "error",
-                "latency_ms": 0,
-                "tokens_used": 0,
-            })
+            results.append(
+                {
+                    "question": question,
+                    "expected_answer": expected,
+                    "actual_answer": f"ERROR: {str(e)}",
+                    "correct_behavior": False,
+                    "score_type": "error",
+                    "latency_ms": 0,
+                    "tokens_used": 0,
+                }
+            )
 
     total_time = time.time() - total_start
 
@@ -99,16 +103,22 @@ def run_evaluation():
     total = len(results)
     correct = sum(1 for r in results if r.get("correct_behavior", False))
     correct_answers = sum(1 for r in results if r.get("score_type") == "correct_answer")
-    correct_rejections = sum(1 for r in results if r.get("score_type") == "correct_rejection")
+    correct_rejections = sum(
+        1 for r in results if r.get("score_type") == "correct_rejection"
+    )
     errors = sum(1 for r in results if r.get("score_type") == "error")
     avg_latency = sum(r.get("latency_ms", 0) for r in results) / max(total, 1)
     total_tokens = sum(r.get("tokens_used", 0) for r in results)
 
     accuracy = correct / total if total > 0 else 0
     # Simplified RAGAS-style scores (actual RAGAS requires the library)
-    faithfulness = correct_answers / max(sum(1 for r in results if r.get("score_type") != "correct_rejection"), 1)
+    faithfulness = correct_answers / max(
+        sum(1 for r in results if r.get("score_type") != "correct_rejection"), 1
+    )
     answer_relevancy = accuracy
-    context_precision = correct_answers / max(total - sum(1 for r in results if r.get("score_type") == "correct_rejection"), 1)
+    context_precision = correct_answers / max(
+        total - sum(1 for r in results if r.get("score_type") == "correct_rejection"), 1
+    )
 
     print("\n" + "=" * 70)
     print("EVALUATION RESULTS")
@@ -124,17 +134,20 @@ def run_evaluation():
     print(f"Total evaluation time: {total_time:.1f}s")
 
     # Write results markdown
-    write_results_markdown(results, {
-        "accuracy": accuracy,
-        "faithfulness": faithfulness,
-        "answer_relevancy": answer_relevancy,
-        "context_precision": context_precision,
-        "avg_latency_ms": avg_latency,
-        "total_tokens": total_tokens,
-        "total_time_s": total_time,
-    })
+    write_results_markdown(
+        results,
+        {
+            "accuracy": accuracy,
+            "faithfulness": faithfulness,
+            "answer_relevancy": answer_relevancy,
+            "context_precision": context_precision,
+            "avg_latency_ms": avg_latency,
+            "total_tokens": total_tokens,
+            "total_time_s": total_time,
+        },
+    )
 
-    print(f"\n✅ Results written to eval/results.md")
+    print("\n✅ Results written to eval/results.md")
 
 
 def write_results_markdown(results: list[dict], metrics: dict):
@@ -172,13 +185,21 @@ def write_results_markdown(results: list[dict], metrics: dict):
         status = "✅" if r.get("correct_behavior") else "❌"
         score_type = r.get("score_type", "unknown")
         latency = f"{r.get('latency_ms', 0):.0f}ms"
-        lines.append(f"| {i+1} | {q} | {score_type} | {status} | {latency} |\n")
+        lines.append(f"| {i + 1} | {q} | {score_type} | {status} | {latency} |\n")
 
     lines.append("\n## Known Limitations\n\n")
-    lines.append("- Evaluation uses simplified scoring (not full RAGAS library due to async complexity).\n")
-    lines.append("- Multi-query and LLM reranking are disabled during eval for speed and cost.\n")
-    lines.append("- A full RAGAS evaluation with the library would provide more nuanced scores.\n")
-    lines.append("- Context recall is not measured here (would require ground-truth context annotations).\n")
+    lines.append(
+        "- Evaluation uses simplified scoring (not full RAGAS library due to async complexity).\n"
+    )
+    lines.append(
+        "- Multi-query and LLM reranking are disabled during eval for speed and cost.\n"
+    )
+    lines.append(
+        "- A full RAGAS evaluation with the library would provide more nuanced scores.\n"
+    )
+    lines.append(
+        "- Context recall is not measured here (would require ground-truth context annotations).\n"
+    )
 
     with open(output_path, "w", encoding="utf-8") as f:
         f.writelines(lines)

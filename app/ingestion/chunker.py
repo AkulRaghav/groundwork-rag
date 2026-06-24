@@ -56,10 +56,12 @@ def chunk_documents(documents: list[Document]) -> list[Document]:
         for i, chunk_text in enumerate(chunks):
             # Preserve original metadata and add chunk_index
             metadata = {**doc.metadata, "chunk_index": i}
-            chunked_documents.append(Document(
-                page_content=chunk_text,
-                metadata=metadata,
-            ))
+            chunked_documents.append(
+                Document(
+                    page_content=chunk_text,
+                    metadata=metadata,
+                )
+            )
 
     logger.info(
         "chunking_complete",

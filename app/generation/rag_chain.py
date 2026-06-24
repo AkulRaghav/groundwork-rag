@@ -11,26 +11,24 @@ This is the main entry point for answering questions. It coordinates:
 """
 
 import time
-from typing import AsyncIterator, Optional
 from dataclasses import dataclass, field
-
-from langchain_core.documents import Document
+from typing import AsyncIterator, Optional
 
 from app.config import settings
-from app.generation.llm_provider import get_llm_response, stream_llm_response, LLMResponse
-from app.generation.prompts import (
-    build_generation_messages,
-    build_condensation_messages,
-    NOT_FOUND_RESPONSE,
+from app.generation.llm_provider import (
+    get_llm_response,
+    stream_llm_response,
 )
-from app.retrieval.hybrid_search import hybrid_search
-from app.retrieval.multi_query import generate_query_variants
-from app.retrieval.reranker import rerank_documents, simple_rerank
-from app.retrieval.query_router import is_query_in_scope
-from app.retrieval.hybrid_search import reciprocal_rank_fusion
-from app.retrieval.embeddings import embed_query
-from app.retrieval.vector_store import get_vector_store
+from app.generation.prompts import (
+    NOT_FOUND_RESPONSE,
+    build_condensation_messages,
+    build_generation_messages,
+)
 from app.logging_config import get_logger
+from app.retrieval.hybrid_search import hybrid_search, reciprocal_rank_fusion
+from app.retrieval.multi_query import generate_query_variants
+from app.retrieval.query_router import is_query_in_scope
+from app.retrieval.reranker import rerank_documents, simple_rerank
 
 logger = get_logger(__name__)
 
@@ -38,6 +36,7 @@ logger = get_logger(__name__)
 @dataclass
 class RAGResponse:
     """Structured response from the RAG pipeline."""
+
     answer: str
     sources: list[dict] = field(default_factory=list)
     tokens_used: int = 0
@@ -111,7 +110,7 @@ def answer_question(
         # Merge all variant results with RRF
         merged_results = reciprocal_rank_fusion(all_results)
         # Take top-k
-        candidates = merged_results[:settings.retrieval_top_k]
+        candidates = merged_results[: settings.retrieval_top_k]
     else:
         candidates = hybrid_search(search_query, metadata_filter=metadata_filter)
 
@@ -154,11 +153,13 @@ def answer_question(
             "chunk_index": doc.metadata.get("chunk_index", 0),
         }
         context_chunks.append(chunk_info)
-        sources.append({
-            "source": doc.metadata.get("source", "unknown"),
-            "section_title": doc.metadata.get("section_title", ""),
-            "relevance_score": round(score, 3),
-        })
+        sources.append(
+            {
+                "source": doc.metadata.get("source", "unknown"),
+                "section_title": doc.metadata.get("section_title", ""),
+                "relevance_score": round(score, 3),
+            }
+        )
 
     # Step 8: Generate answer
     messages = build_generation_messages(query, context_chunks, chat_history)
@@ -231,23 +232,32 @@ async def stream_answer(
     context_chunks = []
     sources = []
     for doc, score in reranked:
-        context_chunks.append({
-            "content": doc.page_content,
-            "source": doc.metadata.get("source", "unknown"),
-            "section_title": doc.metadata.get("section_title", ""),
-        })
-        sources.append({
-            "source": doc.metadata.get("source", "unknown"),
-            "section_title": doc.metadata.get("section_title", ""),
-            "relevance_score": round(score, 3),
-        })
+        context_chunks.append(
+            {
+                "content": doc.page_content,
+                "source": doc.metadata.get("source", "unknown"),
+                "section_title": doc.metadata.get("section_title", ""),
+            }
+        )
+        sources.append(
+            {
+                "source": doc.metadata.get("source", "unknown"),
+                "section_title": doc.metadata.get("section_title", ""),
+                "relevance_score": round(score, 3),
+            }
+        )
 
     # Yield metadata first
-    yield json.dumps({
-        "type": "meta",
-        "sources": sources,
-        "query_rewritten": search_query if search_query != query else "",
-    }) + "\n"
+    yield (
+        json.dumps(
+            {
+                "type": "meta",
+                "sources": sources,
+                "query_rewritten": search_query if search_query != query else "",
+            }
+        )
+        + "\n"
+    )
 
     # Stream generation
     messages = build_generation_messages(query, context_chunks, chat_history)

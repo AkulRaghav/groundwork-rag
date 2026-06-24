@@ -39,7 +39,10 @@ def rerank_documents(
 
     for doc, initial_score in documents_with_scores:
         try:
-            from app.generation.llm_provider import get_llm_response  # lazy import to avoid circular
+            from app.generation.llm_provider import (
+                get_llm_response,  # lazy import to avoid circular
+            )
+
             prompt = RERANK_PROMPT.format(
                 question=query,
                 chunk=doc.page_content[:1500],

@@ -57,9 +57,9 @@ class BM25Index:
         scores = self._index.get_scores(tokenized_query)
 
         # Get top-k indices sorted by score descending
-        scored_indices = sorted(
-            enumerate(scores), key=lambda x: x[1], reverse=True
-        )[:top_k]
+        scored_indices = sorted(enumerate(scores), key=lambda x: x[1], reverse=True)[
+            :top_k
+        ]
 
         results = []
         for idx, score in scored_indices:

@@ -10,10 +10,10 @@ from typing import Optional
 from langchain_core.documents import Document
 
 from app.config import settings
-from app.retrieval.vector_store import get_vector_store
-from app.retrieval.embeddings import embed_query
-from app.retrieval.bm25_search import get_bm25_index
 from app.logging_config import get_logger
+from app.retrieval.bm25_search import get_bm25_index
+from app.retrieval.embeddings import embed_query
+from app.retrieval.vector_store import get_vector_store
 
 logger = get_logger(__name__)
 

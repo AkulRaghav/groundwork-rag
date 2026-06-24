@@ -4,8 +4,6 @@ Tests that follow-up questions are correctly rewritten as standalone queries
 given conversation history, without requiring actual LLM calls.
 """
 
-import pytest
-
 from app.generation.prompts import build_condensation_messages
 
 
@@ -16,9 +14,14 @@ class TestQueryCondensation:
         """Chat history should be included in the condensation prompt."""
         history = [
             {"role": "user", "content": "What plans do you offer?"},
-            {"role": "assistant", "content": "We offer Free, Pro, and Enterprise plans."},
+            {
+                "role": "assistant",
+                "content": "We offer Free, Pro, and Enterprise plans.",
+            },
         ]
-        messages = build_condensation_messages("What about the enterprise one?", history)
+        messages = build_condensation_messages(
+            "What about the enterprise one?", history
+        )
 
         assert len(messages) == 1
         prompt = messages[0]["content"]
@@ -28,7 +31,8 @@ class TestQueryCondensation:
     def test_condensation_limits_history_length(self):
         """Only last 6 messages (3 turns) should be included."""
         history = [
-            {"role": "user", "content": f"Question {i}"} if i % 2 == 0
+            {"role": "user", "content": f"Question {i}"}
+            if i % 2 == 0
             else {"role": "assistant", "content": f"Answer {i}"}
             for i in range(10)
         ]

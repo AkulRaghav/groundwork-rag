@@ -68,7 +68,9 @@ def main():
         for issue in issues[:10]:
             print(f"   - {issue}")
     else:
-        print("✅ All chunks have required metadata (source, section_title, chunk_index)")
+        print(
+            "✅ All chunks have required metadata (source, section_title, chunk_index)"
+        )
         print("✅ No empty chunks found")
 
     print("\n" + "=" * 60)

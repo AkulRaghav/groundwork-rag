@@ -95,19 +95,25 @@ class TestFeedbackEndpoint:
     """Tests for feedback submission."""
 
     def test_valid_feedback(self, client):
-        response = client.post("/api/v1/feedback", json={
-            "session_id": "test-session",
-            "message_index": 0,
-            "rating": "thumbs_up",
-        })
+        response = client.post(
+            "/api/v1/feedback",
+            json={
+                "session_id": "test-session",
+                "message_index": 0,
+                "rating": "thumbs_up",
+            },
+        )
         assert response.status_code == 200
 
     def test_invalid_rating_rejected(self, client):
-        response = client.post("/api/v1/feedback", json={
-            "session_id": "test-session",
-            "message_index": 0,
-            "rating": "invalid",
-        })
+        response = client.post(
+            "/api/v1/feedback",
+            json={
+                "session_id": "test-session",
+                "message_index": 0,
+                "rating": "invalid",
+            },
+        )
         assert response.status_code == 400
 
 

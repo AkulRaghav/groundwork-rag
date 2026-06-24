@@ -7,12 +7,15 @@ is handled separately in the retrieval module to maintain separation of concerns
 from pathlib import Path
 
 import yaml
+from langchain_core.documents import Document
 
 from app.config import settings
-from app.ingestion.loaders import load_documents_from_directory, load_documents_from_urls
 from app.ingestion.chunker import chunk_documents
+from app.ingestion.loaders import (
+    load_documents_from_directory,
+    load_documents_from_urls,
+)
 from app.logging_config import get_logger
-from langchain_core.documents import Document
 
 logger = get_logger(__name__)
 

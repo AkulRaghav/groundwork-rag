@@ -7,8 +7,8 @@ In production, this could be backed by Redis or a database.
 
 import time
 import uuid
-from typing import Optional
 from dataclasses import dataclass, field
+from typing import Optional
 
 from app.logging_config import get_logger
 
@@ -21,6 +21,7 @@ SESSION_TTL_SECONDS = 3600
 @dataclass
 class Session:
     """Represents a conversation session."""
+
     session_id: str
     messages: list[dict] = field(default_factory=list)
     created_at: float = field(default_factory=time.time)

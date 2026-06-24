@@ -21,6 +21,7 @@ logger = get_logger(__name__)
 # File Loaders
 # ---------------------------------------------------------------------------
 
+
 def load_pdf(file_path: Path) -> list[Document]:
     """Load a PDF file and return one Document per page with metadata."""
     from pypdf import PdfReader
@@ -31,15 +32,17 @@ def load_pdf(file_path: Path) -> list[Document]:
     for i, page in enumerate(reader.pages):
         text = page.extract_text() or ""
         if text.strip():
-            documents.append(Document(
-                page_content=text,
-                metadata={
-                    "source": file_path.name,
-                    "source_type": "pdf",
-                    "page_number": i + 1,
-                    "section_title": _extract_first_heading(text),
-                }
-            ))
+            documents.append(
+                Document(
+                    page_content=text,
+                    metadata={
+                        "source": file_path.name,
+                        "source_type": "pdf",
+                        "page_number": i + 1,
+                        "section_title": _extract_first_heading(text),
+                    },
+                )
+            )
 
     logger.info("loaded_pdf", file=file_path.name, pages=len(documents))
     return documents
@@ -53,14 +56,16 @@ def load_markdown(file_path: Path) -> list[Document]:
 
     for section_title, section_content in sections:
         if section_content.strip():
-            documents.append(Document(
-                page_content=section_content,
-                metadata={
-                    "source": file_path.name,
-                    "source_type": "markdown",
-                    "section_title": section_title,
-                }
-            ))
+            documents.append(
+                Document(
+                    page_content=section_content,
+                    metadata={
+                        "source": file_path.name,
+                        "source_type": "markdown",
+                        "section_title": section_title,
+                    },
+                )
+            )
 
     logger.info("loaded_markdown", file=file_path.name, sections=len(documents))
     return documents
@@ -69,14 +74,16 @@ def load_markdown(file_path: Path) -> list[Document]:
 def load_text(file_path: Path) -> list[Document]:
     """Load a plain text file as a single Document."""
     text = file_path.read_text(encoding="utf-8")
-    documents = [Document(
-        page_content=text,
-        metadata={
-            "source": file_path.name,
-            "source_type": "text",
-            "section_title": file_path.stem,
-        }
-    )]
+    documents = [
+        Document(
+            page_content=text,
+            metadata={
+                "source": file_path.name,
+                "source_type": "text",
+                "section_title": file_path.stem,
+            },
+        )
+    ]
 
     logger.info("loaded_text", file=file_path.name, chars=len(text))
     return documents
@@ -87,7 +94,6 @@ def load_docx(file_path: Path) -> list[Document]:
     from docx import Document as DocxDocument
 
     doc = DocxDocument(str(file_path))
-    full_text = []
     current_section = file_path.stem
     documents = []
     section_text: list[str] = []
@@ -99,14 +105,16 @@ def load_docx(file_path: Path) -> list[Document]:
             if section_text:
                 content = "\n".join(section_text)
                 if content.strip():
-                    documents.append(Document(
-                        page_content=content,
-                        metadata={
-                            "source": file_path.name,
-                            "source_type": "docx",
-                            "section_title": current_section,
-                        }
-                    ))
+                    documents.append(
+                        Document(
+                            page_content=content,
+                            metadata={
+                                "source": file_path.name,
+                                "source_type": "docx",
+                                "section_title": current_section,
+                            },
+                        )
+                    )
             current_section = para.text or file_path.stem
             section_text = []
         else:
@@ -117,14 +125,16 @@ def load_docx(file_path: Path) -> list[Document]:
     if section_text:
         content = "\n".join(section_text)
         if content.strip():
-            documents.append(Document(
-                page_content=content,
-                metadata={
-                    "source": file_path.name,
-                    "source_type": "docx",
-                    "section_title": current_section,
-                }
-            ))
+            documents.append(
+                Document(
+                    page_content=content,
+                    metadata={
+                        "source": file_path.name,
+                        "source_type": "docx",
+                        "section_title": current_section,
+                    },
+                )
+            )
 
     logger.info("loaded_docx", file=file_path.name, sections=len(documents))
     return documents
@@ -134,12 +144,15 @@ def load_docx(file_path: Path) -> list[Document]:
 # URL Scraper
 # ---------------------------------------------------------------------------
 
+
 def load_url(url: str) -> list[Document]:
     """Scrape a URL, clean boilerplate HTML, return clean text sections."""
     try:
-        response = requests.get(url, timeout=30, headers={
-            "User-Agent": "RAG-Support-Assistant/1.0 (Documentation Scraper)"
-        })
+        response = requests.get(
+            url,
+            timeout=30,
+            headers={"User-Agent": "RAG-Support-Assistant/1.0 (Documentation Scraper)"},
+        )
         response.raise_for_status()
     except requests.RequestException as e:
         logger.error("url_fetch_failed", url=url, error=str(e))
@@ -162,20 +175,24 @@ def load_url(url: str) -> list[Document]:
     current_section = _extract_page_title(soup) or url
     current_text: list[str] = []
 
-    for element in main_content.find_all(["h1", "h2", "h3", "h4", "p", "li", "pre", "code", "td"]):
+    for element in main_content.find_all(
+        ["h1", "h2", "h3", "h4", "p", "li", "pre", "code", "td"]
+    ):
         if element.name in ["h1", "h2", "h3", "h4"]:
             # Save accumulated text as a section
             if current_text:
                 content = "\n".join(current_text)
                 if content.strip():
-                    documents.append(Document(
-                        page_content=content,
-                        metadata={
-                            "source": url,
-                            "source_type": "url",
-                            "section_title": current_section,
-                        }
-                    ))
+                    documents.append(
+                        Document(
+                            page_content=content,
+                            metadata={
+                                "source": url,
+                                "source_type": "url",
+                                "section_title": current_section,
+                            },
+                        )
+                    )
             current_section = element.get_text(strip=True)
             current_text = []
         else:
@@ -187,14 +204,16 @@ def load_url(url: str) -> list[Document]:
     if current_text:
         content = "\n".join(current_text)
         if content.strip():
-            documents.append(Document(
-                page_content=content,
-                metadata={
-                    "source": url,
-                    "source_type": "url",
-                    "section_title": current_section,
-                }
-            ))
+            documents.append(
+                Document(
+                    page_content=content,
+                    metadata={
+                        "source": url,
+                        "source_type": "url",
+                        "section_title": current_section,
+                    },
+                )
+            )
 
     logger.info("loaded_url", url=url, sections=len(documents))
     return documents
@@ -228,7 +247,11 @@ def load_documents_from_directory(directory: Path) -> list[Document]:
             except Exception as e:
                 logger.error("file_load_error", file=file_path.name, error=str(e))
 
-    logger.info("directory_load_complete", directory=str(directory), total_documents=len(documents))
+    logger.info(
+        "directory_load_complete",
+        directory=str(directory),
+        total_documents=len(documents),
+    )
     return documents
 
 
@@ -242,13 +265,16 @@ def load_documents_from_urls(urls: list[str]) -> list[Document]:
         except Exception as e:
             logger.error("url_load_error", url=url, error=str(e))
 
-    logger.info("urls_load_complete", total_urls=len(urls), total_documents=len(documents))
+    logger.info(
+        "urls_load_complete", total_urls=len(urls), total_documents=len(documents)
+    )
     return documents
 
 
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def _split_by_headers(text: str) -> list[tuple[str, str]]:
     """Split markdown text by ## or # headers into (title, content) pairs."""
@@ -260,7 +286,7 @@ def _split_by_headers(text: str) -> list[tuple[str, str]]:
 
     for match in header_pattern.finditer(text):
         # Capture text before this header as previous section content
-        content = text[last_pos:match.start()]
+        content = text[last_pos : match.start()]
         if content.strip():
             sections.append((last_title, content.strip()))
         last_title = match.group(2).strip()

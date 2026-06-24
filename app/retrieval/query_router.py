@@ -6,7 +6,6 @@ the weather today?"), we skip retrieval entirely — saving embedding + LLM cost
 avoiding hallucination on irrelevant queries.
 """
 
-from app.config import settings
 from app.logging_config import get_logger
 
 logger = get_logger(__name__)
@@ -35,12 +34,15 @@ def is_query_in_scope(query: str) -> bool:
     """Determine if a query is potentially answerable from the knowledge base."""
     try:
         from app.generation.llm_provider import get_llm_response  # lazy import
+
         messages = [{"role": "user", "content": ROUTING_PROMPT.format(question=query)}]
         response = get_llm_response(messages, temperature=0, max_tokens=10)
         answer = response.content.strip().upper()
 
         in_scope = "OUT_OF_SCOPE" not in answer
-        logger.info("query_routed", query=query[:80], in_scope=in_scope, raw_answer=answer)
+        logger.info(
+            "query_routed", query=query[:80], in_scope=in_scope, raw_answer=answer
+        )
         return in_scope
 
     except Exception as e:

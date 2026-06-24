@@ -1,7 +1,6 @@
 """Unit tests for session/conversation memory management."""
 
 import time
-import pytest
 
 from app.memory.session_manager import Session, SessionManager
 

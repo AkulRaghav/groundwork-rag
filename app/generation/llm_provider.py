@@ -4,7 +4,7 @@ This module provides a unified interface for LLM generation regardless of
 the underlying provider. Switch providers by setting LLM_PROVIDER in .env.
 """
 
-from typing import AsyncIterator, Optional
+from typing import AsyncIterator
 
 from app.config import settings
 from app.logging_config import get_logger
@@ -151,10 +151,16 @@ def _call_anthropic(
     )
 
     content = response.content[0].text if response.content else ""
-    tokens = (response.usage.input_tokens + response.usage.output_tokens) if response.usage else 0
+    tokens = (
+        (response.usage.input_tokens + response.usage.output_tokens)
+        if response.usage
+        else 0
+    )
     logger.info("anthropic_response", model=settings.anthropic_model, tokens=tokens)
 
-    return LLMResponse(content=content, tokens_used=tokens, model=settings.anthropic_model)
+    return LLMResponse(
+        content=content, tokens_used=tokens, model=settings.anthropic_model
+    )
 
 
 async def _stream_openai(

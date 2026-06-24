@@ -1,6 +1,5 @@
 """Unit tests for the chunking logic."""
 
-import pytest
 from langchain_core.documents import Document
 
 from app.ingestion.chunker import chunk_documents
@@ -18,7 +17,7 @@ class TestChunkDocuments:
         """A document shorter than chunk_size should produce exactly one chunk."""
         doc = Document(
             page_content="This is a short document.",
-            metadata={"source": "test.txt", "section_title": "Test"}
+            metadata={"source": "test.txt", "section_title": "Test"},
         )
         chunks = chunk_documents([doc])
         assert len(chunks) == 1
@@ -27,10 +26,12 @@ class TestChunkDocuments:
     def test_long_document_produces_multiple_chunks(self):
         """A document longer than chunk_size should be split into multiple chunks."""
         # Create a document that's definitely longer than 800 chars
-        long_text = "This is a sentence that is about fifty characters. " * 30  # ~1500 chars
+        long_text = (
+            "This is a sentence that is about fifty characters. " * 30
+        )  # ~1500 chars
         doc = Document(
             page_content=long_text,
-            metadata={"source": "long.txt", "section_title": "Long Section"}
+            metadata={"source": "long.txt", "section_title": "Long Section"},
         )
         chunks = chunk_documents([doc])
         assert len(chunks) > 1
@@ -39,7 +40,11 @@ class TestChunkDocuments:
         """Original metadata should be preserved in all chunks."""
         doc = Document(
             page_content="A " * 500,  # Will produce multiple chunks
-            metadata={"source": "meta.txt", "source_type": "text", "section_title": "Meta Test"}
+            metadata={
+                "source": "meta.txt",
+                "source_type": "text",
+                "section_title": "Meta Test",
+            },
         )
         chunks = chunk_documents([doc])
 
@@ -53,7 +58,7 @@ class TestChunkDocuments:
         long_text = "Word " * 300  # Long enough for multiple chunks
         doc = Document(
             page_content=long_text,
-            metadata={"source": "index.txt", "section_title": "Index Test"}
+            metadata={"source": "index.txt", "section_title": "Index Test"},
         )
         chunks = chunk_documents([doc])
 
@@ -64,7 +69,7 @@ class TestChunkDocuments:
         """Chunking should not produce any chunks with empty content."""
         doc = Document(
             page_content="Real content here.\n\n\n\n\nMore content after gaps.",
-            metadata={"source": "gaps.txt", "section_title": "Gaps"}
+            metadata={"source": "gaps.txt", "section_title": "Gaps"},
         )
         chunks = chunk_documents([doc])
 
@@ -75,11 +80,11 @@ class TestChunkDocuments:
         """Multiple input documents should each be chunked, chunk_index resets per document."""
         doc1 = Document(
             page_content="First document content.",
-            metadata={"source": "doc1.txt", "section_title": "Doc 1"}
+            metadata={"source": "doc1.txt", "section_title": "Doc 1"},
         )
         doc2 = Document(
             page_content="Second document content.",
-            metadata={"source": "doc2.txt", "section_title": "Doc 2"}
+            metadata={"source": "doc2.txt", "section_title": "Doc 2"},
         )
         chunks = chunk_documents([doc1, doc2])
 
@@ -96,11 +101,12 @@ class TestChunkDocuments:
         long_text = "This is a fairly typical sentence in documentation. " * 100
         doc = Document(
             page_content=long_text,
-            metadata={"source": "size.txt", "section_title": "Size Test"}
+            metadata={"source": "size.txt", "section_title": "Size Test"},
         )
         chunks = chunk_documents([doc])
 
         from app.config import settings
+
         # Allow some tolerance since splitter tries to split on natural boundaries
         max_allowed = settings.chunk_size + 100
         for chunk in chunks:

@@ -6,7 +6,7 @@ Used by the /stats endpoint and admin dashboard.
 
 import time
 from collections import deque
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Optional
 
 from app.logging_config import get_logger
@@ -17,6 +17,7 @@ logger = get_logger(__name__)
 @dataclass
 class QueryRecord:
     """Record of a single query for statistics."""
+
     timestamp: float
     query: str
     latency_ms: float
@@ -64,14 +65,16 @@ class StatsTracker:
         comment: str = "",
     ) -> None:
         """Log user feedback on a response."""
-        self._feedback_log.append({
-            "timestamp": time.time(),
-            "session_id": session_id,
-            "message_index": message_index,
-            "rating": rating,
-            "query": query,
-            "comment": comment,
-        })
+        self._feedback_log.append(
+            {
+                "timestamp": time.time(),
+                "session_id": session_id,
+                "message_index": message_index,
+                "rating": rating,
+                "query": query,
+                "comment": comment,
+            }
+        )
         logger.info(
             "feedback_recorded",
             session_id=session_id,
@@ -137,7 +140,11 @@ class StatsTracker:
         """Summary of feedback received."""
         thumbs_up = sum(1 for f in self._feedback_log if f["rating"] == "thumbs_up")
         thumbs_down = sum(1 for f in self._feedback_log if f["rating"] == "thumbs_down")
-        return {"thumbs_up": thumbs_up, "thumbs_down": thumbs_down, "total": len(self._feedback_log)}
+        return {
+            "thumbs_up": thumbs_up,
+            "thumbs_down": thumbs_down,
+            "total": len(self._feedback_log),
+        }
 
 
 # Module-level singleton

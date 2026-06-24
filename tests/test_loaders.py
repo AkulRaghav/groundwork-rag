@@ -1,14 +1,12 @@
 """Unit tests for document loaders."""
 
-import pytest
 from pathlib import Path
-from langchain_core.documents import Document
 
 from app.ingestion.loaders import (
+    _split_by_headers,
+    load_documents_from_directory,
     load_markdown,
     load_text,
-    load_documents_from_directory,
-    _split_by_headers,
 )
 
 
@@ -47,7 +45,9 @@ class TestLoadMarkdown:
     def test_load_markdown_file(self, tmp_path):
         """Should load a markdown file and split by sections."""
         md_file = tmp_path / "test.md"
-        md_file.write_text("# Hello\n\nWorld\n\n## Section\n\nContent here.", encoding="utf-8")
+        md_file.write_text(
+            "# Hello\n\nWorld\n\n## Section\n\nContent here.", encoding="utf-8"
+        )
 
         docs = load_markdown(md_file)
         assert len(docs) >= 1
@@ -89,7 +89,9 @@ class TestLoadDirectory:
     def test_loads_supported_files(self, tmp_path):
         """Should load .txt and .md files from directory."""
         (tmp_path / "doc.txt").write_text("Text content", encoding="utf-8")
-        (tmp_path / "guide.md").write_text("# Guide\n\nMarkdown content", encoding="utf-8")
+        (tmp_path / "guide.md").write_text(
+            "# Guide\n\nMarkdown content", encoding="utf-8"
+        )
 
         docs = load_documents_from_directory(tmp_path)
         assert len(docs) >= 2
