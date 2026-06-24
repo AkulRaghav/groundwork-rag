@@ -1,0 +1,7 @@
+# Documentation URLs to scrape and ingest
+# Add URLs here, one per line under the 'urls' key
+urls:
+  # Example:
+  # - https://docs.example.com/getting-started
+  # - https://docs.example.com/api-reference
+  []
